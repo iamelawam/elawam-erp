@@ -1,3 +1,4 @@
+```html
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
@@ -125,6 +126,12 @@
                 <button onclick="switchTab('deposit')" data-tab="deposit" class="nav-item w-full flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-medium hover:bg-slate-800 hover:text-white transition-all">
                     <i data-lucide="shield-check" class="w-5 h-5"></i>
                     <span>وديعة الصيانة والعوائد</span>
+                </button>
+
+                <div class="pt-3 pb-1 px-4 text-xs font-bold text-slate-500 uppercase tracking-wider">الإعدادات</div>
+                <button onclick="switchTab('currency')" data-tab="currency" class="nav-item w-full flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-medium hover:bg-slate-800 hover:text-white transition-all">
+                    <i data-lucide="coins" class="w-5 h-5"></i>
+                    <span>إعدادات العملة</span>
                 </button>
             </nav>
 
@@ -572,6 +579,24 @@
                     <div id="depositContent" class="grid grid-cols-1 md:grid-cols-2 gap-6"></div>
                 </section>
 
+                <!-- 14. CURRENCY SETTINGS (إعدادات العملة) -->
+                <section id="view-currency" class="view-section hidden space-y-6">
+                    <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+                        <div>
+                            <h3 class="text-lg font-bold text-slate-800">إعدادات العملة الافتراضية للنظام</h3>
+                            <p class="text-xs text-slate-500">اختر العملة المعتمدة لعرض كافة القوائم المالية، القيود، والرسوم البيانية</p>
+                        </div>
+                        <div class="px-4 py-2 bg-blue-50 text-blue-700 rounded-xl text-sm font-bold border border-blue-100 flex items-center gap-2">
+                            <i data-lucide="check-circle-2" class="w-4 h-4"></i>
+                            <span>العملة النشطة: <span id="activeCurrencyBadge">ريال سعودي (ر.س)</span></span>
+                        </div>
+                    </div>
+
+                    <div id="currencyCardsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                        <!-- Dynamically rendered currency cards -->
+                    </div>
+                </section>
+
             </main>
         </div>
     </div>
@@ -706,6 +731,16 @@
         // ==========================================
         // 1. INITIAL DATA & CHART OF ACCOUNTS STRUCTURE
         // ==========================================
+        const currencies = [
+            { code: 'SAR', symbol: 'ر.س', name: 'ريال سعودي', country: 'المملكة العربية السعودية' },
+            { code: 'EGP', symbol: 'ج.م', name: 'جنيه مصري', country: 'جمهورية مصر العربية' },
+            { code: 'AED', symbol: 'د.إ', name: 'درهم إماراتي', country: 'الإمارات العربية المتحدة' },
+            { code: 'USD', symbol: '$', name: 'دولار أمريكي', country: 'الولايات المتحدة الأمريكية' },
+            { code: 'EUR', symbol: '€', name: 'يورو أوروبي', country: 'الاتحاد الأوروبي' },
+            { code: 'KWD', symbol: 'د.ك', name: 'دينار كويتي', country: 'دولة الكويت' }
+        ];
+        let currentCurrency = currencies[0];
+
         const chartOfAccounts = [
             {
                 code: '1000', name: 'الأصول', type: 'asset', normalBalance: 'debit',
@@ -842,7 +877,44 @@
         }
 
         function formatCurrency(num) {
-            return Number(num).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' ر.س';
+            return Number(num).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' ' + currentCurrency.symbol;
+        }
+
+        function setCurrency(code) {
+            const found = currencies.find(c => c.code === code);
+            if (!found) return;
+            currentCurrency = found;
+            document.getElementById('activeCurrencyBadge').textContent = `${found.name} (${found.symbol})`;
+            updateAllViews();
+            showToast(`تم تغيير عملة النظام إلى ${found.name} (${found.symbol})`);
+        }
+
+        function renderCurrencySettings() {
+            const grid = document.getElementById('currencyCardsGrid');
+            if (!grid) return;
+            grid.innerHTML = '';
+            currencies.forEach(curr => {
+                const isSelected = curr.code === currentCurrency.code;
+                grid.innerHTML += `
+                    <div onclick="setCurrency('${curr.code}')" class="cursor-pointer p-5 rounded-2xl border-2 transition-all flex items-center justify-between ${isSelected ? 'border-blue-600 bg-blue-50/40 shadow-md' : 'border-slate-200 bg-white hover:border-blue-300 hover:shadow-sm'}">
+                        <div class="flex items-center gap-4">
+                            <div class="w-12 h-12 rounded-xl flex items-center justify-center font-extrabold text-lg ${isSelected ? 'bg-blue-600 text-white shadow-sm' : 'bg-slate-100 text-slate-700'}">
+                                ${curr.symbol}
+                            </div>
+                            <div>
+                                <h4 class="font-bold text-slate-800 text-base">${curr.name}</h4>
+                                <p class="text-xs text-slate-500">${curr.country} (${curr.code})</p>
+                            </div>
+                        </div>
+                        <div>
+                            ${isSelected 
+                                ? '<span class="w-6 h-6 rounded-full bg-blue-600 text-white flex items-center justify-center"><i data-lucide="check" class="w-4 h-4"></i></span>' 
+                                : '<span class="w-6 h-6 rounded-full border-2 border-slate-300 block"></span>'}
+                        </div>
+                    </div>
+                `;
+            });
+            lucide.createIcons();
         }
 
         function calculateAccountBalances() {
@@ -934,6 +1006,7 @@
             renderCustomersAndSuppliers(summary);
             renderCashFlows(summary);
             renderDeposit(summary);
+            renderCurrencySettings();
         }
 
         function renderDashboard(s) {
@@ -1382,8 +1455,8 @@
                     <table class="w-full text-right text-sm">
                         <thead class="bg-slate-50 text-xs text-slate-500"><tr><th class="p-3">اسم العميل</th><th class="p-3">إجمالي الفواتير</th><th class="p-3">المحصل</th><th class="p-3">الرصيد المتبقي</th></tr></thead>
                         <tbody class="divide-y">
-                            <tr><td class="p-3 font-semibold">شركة الأفق للتجارة</td><td class="p-3">85,000.00 ر.س</td><td class="p-3 text-emerald-600">40,000.00 ر.س</td><td class="p-3 font-bold">45,000.00 ر.س</td></tr>
-                            <tr><td class="p-3 font-semibold">مؤسسة البناء الحديث</td><td class="p-3">50,000.00 ر.س</td><td class="p-3 text-emerald-600">20,000.00 ر.س</td><td class="p-3 font-bold">30,000.00 ر.س</td></tr>
+                            <tr><td class="p-3 font-semibold">شركة الأفق للتجارة</td><td class="p-3">${formatCurrency(85000)}</td><td class="p-3 text-emerald-600">${formatCurrency(40000)}</td><td class="p-3 font-bold">${formatCurrency(45000)}</td></tr>
+                            <tr><td class="p-3 font-semibold">مؤسسة البناء الحديث</td><td class="p-3">${formatCurrency(50000)}</td><td class="p-3 text-emerald-600">${formatCurrency(20000)}</td><td class="p-3 font-bold">${formatCurrency(30000)}</td></tr>
                         </tbody>
                     </table>
                 </div>
@@ -1398,7 +1471,7 @@
                     <table class="w-full text-right text-sm">
                         <thead class="bg-slate-50 text-xs text-slate-500"><tr><th class="p-3">اسم المورد</th><th class="p-3">إجمالي التوريدات</th><th class="p-3">المسدد</th><th class="p-3">المستحق له</th></tr></thead>
                         <tbody class="divide-y">
-                            <tr><td class="p-3 font-semibold">مجموعة التقنية المتقدمة</td><td class="p-3">28,000.00 ر.س</td><td class="p-3 text-emerald-600">0.00 ر.س</td><td class="p-3 font-bold text-rose-600">28,000.00 ر.س</td></tr>
+                            <tr><td class="p-3 font-semibold">مجموعة التقنية المتقدمة</td><td class="p-3">${formatCurrency(28000)}</td><td class="p-3 text-emerald-600">${formatCurrency(0)}</td><td class="p-3 font-bold text-rose-600">${formatCurrency(28000)}</td></tr>
                         </tbody>
                     </table>
                 </div>
@@ -1471,7 +1544,8 @@
             customers: 'كشف حسابات العملاء',
             suppliers: 'كشف حسابات الموردين',
             cashFlows: 'قائمة التدفقات النقدية',
-            deposit: 'وديعة الصيانة والعوائد'
+            deposit: 'وديعة الصيانة والعوائد',
+            currency: 'إعدادات العملة'
         };
 
         function switchTab(tabId) {
@@ -1652,17 +1726,17 @@
             // Gather Live Financial Context
             const s = getFinancialSummary();
             const contextData = `
-                البيانات المالية الحية للشركة الآن:
-                - إجمالي الإيرادات: ${s.totalRevenue} ريال
-                - إجمالي المصروفات والتكاليف: ${s.totalExpenses} ريال (نقدية: ${s.cashExpenses}، غير نقدية: ${s.nonCashExpenses})
-                - صافي الربح بعد الضريبة: ${s.netProfit} ريال
+                البيانات المالية الحية للشركة الآن (العملة المعتمدة: ${currentCurrency.name} - ${currentCurrency.symbol}):
+                - إجمالي الإيرادات: ${s.totalRevenue} ${currentCurrency.symbol}
+                - إجمالي المصروفات والتكاليف: ${s.totalExpenses} ${currentCurrency.symbol} (نقدية: ${s.cashExpenses}، غير نقدية: ${s.nonCashExpenses})
+                - صافي الربح بعد الضريبة: ${s.netProfit} ${currentCurrency.symbol}
                 - هامش صافي الربح: ${s.profitMargin.toFixed(2)}%
-                - الرصيد النقدي المتاح (الخزينة والبنك): ${s.cashBalance} ريال
-                - مستحقات العملاء (ذمم مدينة): ${s.receivables} ريال
-                - مستحقات الموردين (ذمم دائنة): ${s.payables} ريال
-                - صافي الضرائب المستحقة: ${s.totalTaxDue} ريال
-                - إجمالي الأصول: ${s.totalAssets} ريال
-                - وديعة الصيانة والعوائد: ${s.depositTotal} ريال (عوائدها: ${s.depositReturns} ريال)
+                - الرصيد النقدي المتاح (الخزينة والبنك): ${s.cashBalance} ${currentCurrency.symbol}
+                - مستحقات العملاء (ذمم مدينة): ${s.receivables} ${currentCurrency.symbol}
+                - مستحقات الموردين (ذمم دائنة): ${s.payables} ${currentCurrency.symbol}
+                - صافي الضرائب المستحقة: ${s.totalTaxDue} ${currentCurrency.symbol}
+                - إجمالي الأصول: ${s.totalAssets} ${currentCurrency.symbol}
+                - وديعة الصيانة والعوائد: ${s.depositTotal} ${currentCurrency.symbol} (عوائدها: ${s.depositReturns} ${currentCurrency.symbol})
             `;
 
             const systemPrompt = `أنت مستشار محاسبي ومالي خبير (CPA) تعمل داخل نظام ERP محاسبي. أجب باللغة العربية بأسلوب احترافي، واضح، ومختصر مع استخدام نقاط منظمة. استند في إجابتك إلى الأرقام الحية للشركة المرفقة مع السؤال.`;
@@ -1723,3 +1797,4 @@
     </script>
 </body>
 </html>
+```
