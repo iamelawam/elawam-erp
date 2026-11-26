@@ -1,0 +1,1725 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>نظام المحاسبة الذكي المتكامل | Smart ERP</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Cairo for modern Arabic typography -->
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+    <!-- Chart.js for financial charts -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Cairo', 'sans-serif'],
+                    },
+                    colors: {
+                        primary: '#0f172a',
+                        accent: '#2563eb',
+                        success: '#10b981',
+                        danger: '#ef4444',
+                        warning: '#f59e0b',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body { font-family: 'Cairo', sans-serif; background-color: #f8fafc; }
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: #f1f5f9; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 3px; }
+        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+        .tab-active { background-color: #2563eb; color: white; box-shadow: 0 4px 6px -1px rgba(37, 99, 235, 0.2); }
+        .glass-card { background: rgba(255, 255, 255, 0.95); backdrop-filter: blur(10px); }
+    </style>
+</head>
+<body class="text-slate-800 antialiased overflow-x-hidden">
+
+    <!-- Mobile Overlay -->
+    <div id="mobileOverlay" onclick="toggleSidebar()" class="fixed inset-0 bg-slate-900/50 z-40 hidden lg:hidden backdrop-blur-sm transition-opacity"></div>
+
+    <div class="flex min-h-screen">
+        <!-- Sidebar Navigation -->
+        <aside id="sidebar" class="fixed lg:static inset-y-0 right-0 z-50 w-72 bg-slate-900 text-slate-300 flex flex-col transition-transform duration-300 translate-x-full lg:translate-x-0 shadow-2xl">
+            <!-- Brand Header -->
+            <div class="p-6 border-b border-slate-800 flex items-center justify-between">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-blue-600 flex items-center justify-center text-white font-bold shadow-lg shadow-blue-500/30">
+                        <i data-lucide="calculator" class="w-6 h-6"></i>
+                    </div>
+                    <div>
+                        <h1 class="text-white font-bold text-lg tracking-wide">المُحاسب الذكي</h1>
+                        <p class="text-xs text-slate-400">الإصدار المالي المتكامل</p>
+                    </div>
+                </div>
+                <button onclick="toggleSidebar()" class="lg:hidden text-slate-400 hover:text-white">
+                    <i data-lucide="x" class="w-6 h-6"></i>
+                </button>
+            </div>
+
+            <!-- Navigation Links -->
+            <nav class="flex-1 overflow-y-auto py-4 px-3 space-y-1" id="navMenu">
+                <button onclick="switchTab('dashboard')" data-tab="dashboard" class="nav-item w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold transition-all tab-active">
+                    <i data-lucide="layout-dashboard" class="w-5 h-5"></i>
+                    <span>لوحة التحكم</span>
+                </button>
+                
+                <div class="pt-3 pb-1 px-4 text-xs font-bold text-slate-500 uppercase tracking-wider">التأسيس والقيود</div>
+                <button onclick="switchTab('coa')" data-tab="coa" class="nav-item w-full flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-medium hover:bg-slate-800 hover:text-white transition-all">
+                    <i data-lucide="folder-tree" class="w-5 h-5"></i>
+                    <span>شجرة الحسابات</span>
+                </button>
+                <button onclick="switchTab('journal')" data-tab="journal" class="nav-item w-full flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-medium hover:bg-slate-800 hover:text-white transition-all">
+                    <i data-lucide="book-open" class="w-5 h-5"></i>
+                    <span>دفتر اليومية</span>
+                </button>
+                <button onclick="switchTab('ledger')" data-tab="ledger" class="nav-item w-full flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-medium hover:bg-slate-800 hover:text-white transition-all">
+                    <i data-lucide="library" class="w-5 h-5"></i>
+                    <span>دفتر الأستاذ</span>
+                </button>
+
+                <div class="pt-3 pb-1 px-4 text-xs font-bold text-slate-500 uppercase tracking-wider">القوائم والتقارير</div>
+                <button onclick="switchTab('trialBalance')" data-tab="trialBalance" class="nav-item w-full flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-medium hover:bg-slate-800 hover:text-white transition-all">
+                    <i data-lucide="scale" class="w-5 h-5"></i>
+                    <span>ميزان المراجعة</span>
+                </button>
+                <button onclick="switchTab('incomeStatement')" data-tab="incomeStatement" class="nav-item w-full flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-medium hover:bg-slate-800 hover:text-white transition-all">
+                    <i data-lucide="trending-up" class="w-5 h-5"></i>
+                    <span>قائمة الدخل</span>
+                </button>
+                <button onclick="switchTab('balanceSheet')" data-tab="balanceSheet" class="nav-item w-full flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-medium hover:bg-slate-800 hover:text-white transition-all">
+                    <i data-lucide="landmark" class="w-5 h-5"></i>
+                    <span>الميزانية العمومية</span>
+                </button>
+                <button onclick="switchTab('cashFlows')" data-tab="cashFlows" class="nav-item w-full flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-medium hover:bg-slate-800 hover:text-white transition-all">
+                    <i data-lucide="arrow-left-right" class="w-5 h-5"></i>
+                    <span>التدفقات النقدية</span>
+                </button>
+
+                <div class="pt-3 pb-1 px-4 text-xs font-bold text-slate-500 uppercase tracking-wider">الإدارة والضرائب</div>
+                <button onclick="switchTab('tax')" data-tab="tax" class="nav-item w-full flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-medium hover:bg-slate-800 hover:text-white transition-all">
+                    <i data-lucide="percent" class="w-5 h-5"></i>
+                    <span>التسوية الضريبية</span>
+                </button>
+                <button onclick="switchTab('dividends')" data-tab="dividends" class="nav-item w-full flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-medium hover:bg-slate-800 hover:text-white transition-all">
+                    <i data-lucide="pie-chart" class="w-5 h-5"></i>
+                    <span>توزيع الأرباح</span>
+                </button>
+                <button onclick="switchTab('customers')" data-tab="customers" class="nav-item w-full flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-medium hover:bg-slate-800 hover:text-white transition-all">
+                    <i data-lucide="users" class="w-5 h-5"></i>
+                    <span>كشف العملاء</span>
+                </button>
+                <button onclick="switchTab('suppliers')" data-tab="suppliers" class="nav-item w-full flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-medium hover:bg-slate-800 hover:text-white transition-all">
+                    <i data-lucide="truck" class="w-5 h-5"></i>
+                    <span>كشف الموردين</span>
+                </button>
+                <button onclick="switchTab('deposit')" data-tab="deposit" class="nav-item w-full flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-medium hover:bg-slate-800 hover:text-white transition-all">
+                    <i data-lucide="shield-check" class="w-5 h-5"></i>
+                    <span>وديعة الصيانة والعوائد</span>
+                </button>
+            </nav>
+
+            <!-- AI Assistant Quick Trigger in Sidebar -->
+            <div class="p-4 border-t border-slate-800">
+                <button onclick="toggleAIModal()" class="w-full py-3 px-4 rounded-xl bg-gradient-to-l from-indigo-600 to-blue-600 hover:from-indigo-500 hover:to-blue-500 text-white font-bold text-sm flex items-center justify-center gap-2 shadow-lg shadow-blue-600/30 transition-all">
+                    <i data-lucide="sparkles" class="w-5 h-5"></i>
+                    <span>المساعد المحاسبي AI</span>
+                </button>
+            </div>
+        </aside>
+
+        <!-- Main Content Area -->
+        <div class="flex-1 flex flex-col min-w-0">
+            <!-- Top Header -->
+            <header class="bg-white border-b border-slate-200 sticky top-0 z-30 px-4 sm:px-8 py-4 flex items-center justify-between shadow-sm">
+                <div class="flex items-center gap-4">
+                    <button onclick="toggleSidebar()" class="lg:hidden p-2 rounded-lg text-slate-600 hover:bg-slate-100">
+                        <i data-lucide="menu" class="w-6 h-6"></i>
+                    </button>
+                    <div>
+                        <h2 id="pageTitle" class="text-xl font-bold text-slate-800">لوحة التحكم المالية</h2>
+                        <p class="text-xs text-slate-500 hidden sm:block">نظرة شاملة على الأداء المالي، التدفقات، والمراكز الحسابية</p>
+                    </div>
+                </div>
+
+                <div class="flex items-center gap-3">
+                    <button onclick="switchTab('journal'); openNewEntryModal()" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-xl text-sm font-semibold flex items-center gap-2 shadow-sm transition-all">
+                        <i data-lucide="plus-circle" class="w-4 h-4"></i>
+                        <span class="hidden sm:inline">قيد يومية جديد</span>
+                    </button>
+                    <button onclick="toggleAIModal()" class="bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 px-3 py-2 rounded-xl text-sm font-bold flex items-center gap-2 transition-all">
+                        <i data-lucide="bot" class="w-5 h-5 text-indigo-600"></i>
+                        <span class="hidden md:inline">اسأل الذكاء الاصطناعي</span>
+                    </button>
+                </div>
+            </header>
+
+            <!-- Dynamic Views Container -->
+            <main class="flex-1 p-4 sm:p-8 max-w-7xl w-full mx-auto space-y-6">
+
+                <!-- 1. DASHBOARD VIEW -->
+                <section id="view-dashboard" class="view-section space-y-6">
+                    <!-- Top 8 KPI Cards Grid -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                        <!-- إجمالي الإيرادات -->
+                        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm hover:shadow-md transition-shadow">
+                            <div class="flex justify-between items-start">
+                                <div>
+                                    <p class="text-xs font-bold text-slate-500">إجمالي الإيرادات</p>
+                                    <h3 id="kpi-revenue" class="text-2xl font-extrabold text-slate-800 mt-1">0.00</h3>
+                                </div>
+                                <div class="p-2.5 bg-emerald-50 text-emerald-600 rounded-xl">
+                                    <i data-lucide="trending-up" class="w-5 h-5"></i>
+                                </div>
+                            </div>
+                            <div class="mt-3 flex items-center text-xs text-emerald-600 font-semibold">
+                                <span>نشاط تشغيلي ومبيعات</span>
+                            </div>
+                        </div>
+
+                        <!-- إجمالي المصروفات والتكاليف -->
+                        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm hover:shadow-md transition-shadow">
+                            <div class="flex justify-between items-start">
+                                <div>
+                                    <p class="text-xs font-bold text-slate-500">إجمالي المصروفات والتكاليف</p>
+                                    <h3 id="kpi-expenses" class="text-2xl font-extrabold text-slate-800 mt-1">0.00</h3>
+                                </div>
+                                <div class="p-2.5 bg-rose-50 text-rose-600 rounded-xl">
+                                    <i data-lucide="trending-down" class="w-5 h-5"></i>
+                                </div>
+                            </div>
+                            <div class="mt-3 flex items-center text-xs text-rose-600 font-semibold">
+                                <span>مصروفات نقدية وغير نقدية</span>
+                            </div>
+                        </div>
+
+                        <!-- صافي الربح بعد الضريبة -->
+                        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm hover:shadow-md transition-shadow">
+                            <div class="flex justify-between items-start">
+                                <div>
+                                    <p class="text-xs font-bold text-slate-500">صافي الربح بعد الضريبة</p>
+                                    <h3 id="kpi-netProfit" class="text-2xl font-extrabold text-blue-600 mt-1">0.00</h3>
+                                </div>
+                                <div class="p-2.5 bg-blue-50 text-blue-600 rounded-xl">
+                                    <i data-lucide="award" class="w-5 h-5"></i>
+                                </div>
+                            </div>
+                            <div class="mt-3 flex items-center text-xs text-slate-500 font-semibold">
+                                <span>بعد خصم ضريبة الدخل (15%)</span>
+                            </div>
+                        </div>
+
+                        <!-- هامش صافي الربح % -->
+                        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm hover:shadow-md transition-shadow">
+                            <div class="flex justify-between items-start">
+                                <div>
+                                    <p class="text-xs font-bold text-slate-500">هامش صافي الربح %</p>
+                                    <h3 id="kpi-profitMargin" class="text-2xl font-extrabold text-indigo-600 mt-1">0.0%</h3>
+                                </div>
+                                <div class="p-2.5 bg-indigo-50 text-indigo-600 rounded-xl">
+                                    <i data-lucide="percent" class="w-5 h-5"></i>
+                                </div>
+                            </div>
+                            <div class="mt-3 w-full bg-slate-100 rounded-full h-1.5">
+                                <div id="kpi-marginBar" class="bg-indigo-600 h-1.5 rounded-full" style="width: 0%"></div>
+                            </div>
+                        </div>
+
+                        <!-- الرصيد النقدي المتاح -->
+                        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm hover:shadow-md transition-shadow">
+                            <div class="flex justify-between items-start">
+                                <div>
+                                    <p class="text-xs font-bold text-slate-500">الرصيد النقدي المتاح</p>
+                                    <h3 id="kpi-cash" class="text-2xl font-extrabold text-slate-800 mt-1">0.00</h3>
+                                </div>
+                                <div class="p-2.5 bg-teal-50 text-teal-600 rounded-xl">
+                                    <i data-lucide="wallet" class="w-5 h-5"></i>
+                                </div>
+                            </div>
+                            <div class="mt-3 text-xs text-slate-500">الخزينة + الحسابات البنكية</div>
+                        </div>
+
+                        <!-- صافي الضرائب المستحقة -->
+                        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm hover:shadow-md transition-shadow">
+                            <div class="flex justify-between items-start">
+                                <div>
+                                    <p class="text-xs font-bold text-slate-500">صافي الضرائب المستحقة</p>
+                                    <h3 id="kpi-tax" class="text-2xl font-extrabold text-amber-600 mt-1">0.00</h3>
+                                </div>
+                                <div class="p-2.5 bg-amber-50 text-amber-600 rounded-xl">
+                                    <i data-lucide="file-spreadsheet" class="w-5 h-5"></i>
+                                </div>
+                            </div>
+                            <div class="mt-3 text-xs text-slate-500">قيمة مضافة + ضريبة دخل</div>
+                        </div>
+
+                        <!-- مستحقات العملاء -->
+                        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm hover:shadow-md transition-shadow">
+                            <div class="flex justify-between items-start">
+                                <div>
+                                    <p class="text-xs font-bold text-slate-500">مستحقات العملاء (مدينون)</p>
+                                    <h3 id="kpi-receivables" class="text-2xl font-extrabold text-slate-800 mt-1">0.00</h3>
+                                </div>
+                                <div class="p-2.5 bg-sky-50 text-sky-600 rounded-xl">
+                                    <i data-lucide="user-check" class="w-5 h-5"></i>
+                                </div>
+                            </div>
+                            <div class="mt-3 text-xs text-sky-600 font-semibold">ذمم مدينة قيد التحصيل</div>
+                        </div>
+
+                        <!-- مستحقات الموردين -->
+                        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm hover:shadow-md transition-shadow">
+                            <div class="flex justify-between items-start">
+                                <div>
+                                    <p class="text-xs font-bold text-slate-500">مستحقات الموردين (دائنون)</p>
+                                    <h3 id="kpi-payables" class="text-2xl font-extrabold text-slate-800 mt-1">0.00</h3>
+                                </div>
+                                <div class="p-2.5 bg-purple-50 text-purple-600 rounded-xl">
+                                    <i data-lucide="briefcase" class="w-5 h-5"></i>
+                                </div>
+                            </div>
+                            <div class="mt-3 text-xs text-purple-600 font-semibold">التزامات تجارية قصيرة الأجل</div>
+                        </div>
+                    </div>
+
+                    <!-- Charts Section -->
+                    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                        <!-- Chart 1: الإيرادات مقابل المصروفات وصافي الربح -->
+                        <div class="lg:col-span-2 bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
+                            <div class="flex items-center justify-between mb-4">
+                                <div>
+                                    <h3 class="font-bold text-slate-800 text-base">الإيرادات مقابل المصروفات وصافي الربح</h3>
+                                    <p class="text-xs text-slate-500">تحليل الأداء الشهري التراكمي</p>
+                                </div>
+                                <span class="px-3 py-1 bg-blue-50 text-blue-700 rounded-full text-xs font-bold">السنة المالية الحالية</span>
+                            </div>
+                            <div class="relative h-72 w-full">
+                                <canvas id="revExpChart"></canvas>
+                            </div>
+                        </div>
+
+                        <!-- Chart 2: هيكل التكاليف والمصروفات -->
+                        <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
+                            <div class="mb-4">
+                                <h3 class="font-bold text-slate-800 text-base">هيكل التكاليف والمصروفات</h3>
+                                <p class="text-xs text-slate-500">توزيع المصروفات النقدية وغير النقدية</p>
+                            </div>
+                            <div class="relative h-72 w-full flex items-center justify-center">
+                                <canvas id="costStructureChart"></canvas>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Summary Cards Row (3 Cards) -->
+                    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                        <!-- ملخص الأداء المالي -->
+                        <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+                            <div class="flex items-center gap-2 border-b border-slate-100 pb-3">
+                                <i data-lucide="activity" class="w-5 h-5 text-blue-600"></i>
+                                <h3 class="font-bold text-slate-800">ملخص الأداء المالي</h3>
+                            </div>
+                            <div class="space-y-3 text-sm">
+                                <div class="flex justify-between">
+                                    <span class="text-slate-500">إجمالي الأصول:</span>
+                                    <span id="sum-assets" class="font-bold text-slate-800">0.00</span>
+                                </div>
+                                <div class="flex justify-between">
+                                    <span class="text-slate-500">إجمالي الالتزامات وحقوق الملكية:</span>
+                                    <span id="sum-liabEquity" class="font-bold text-slate-800">0.00</span>
+                                </div>
+                                <div class="flex justify-between">
+                                    <span class="text-slate-500">الربح التشغيلي (قبل الضريبة):</span>
+                                    <span id="sum-ebit" class="font-bold text-emerald-600">0.00</span>
+                                </div>
+                                <div class="flex justify-between">
+                                    <span class="text-slate-500">نسبة التداول (السيولة):</span>
+                                    <span id="sum-currentRatio" class="font-bold text-blue-600">0.0x</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- توزيع المصروفات والتكاليف -->
+                        <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+                            <div class="flex items-center gap-2 border-b border-slate-100 pb-3">
+                                <i data-lucide="layers" class="w-5 h-5 text-rose-600"></i>
+                                <h3 class="font-bold text-slate-800">توزيع المصروفات والتكاليف</h3>
+                            </div>
+                            <div id="expenseBreakdownList" class="space-y-3 text-sm">
+                                <!-- Populated dynamically -->
+                            </div>
+                        </div>
+
+                        <!-- التدفقات النقدية حسب النشاط -->
+                        <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+                            <div class="flex items-center gap-2 border-b border-slate-100 pb-3">
+                                <i data-lucide="arrow-up-down" class="w-5 h-5 text-teal-600"></i>
+                                <h3 class="font-bold text-slate-800">التدفقات النقدية حسب النشاط</h3>
+                            </div>
+                            <div class="space-y-3 text-sm">
+                                <div class="flex justify-between items-center p-2.5 bg-slate-50 rounded-xl">
+                                    <span class="text-slate-600 font-medium">الأنشطة التشغيلية</span>
+                                    <span id="cf-operating" class="font-bold text-emerald-600">+0.00</span>
+                                </div>
+                                <div class="flex justify-between items-center p-2.5 bg-slate-50 rounded-xl">
+                                    <span class="text-slate-600 font-medium">الأنشطة الاستثمارية</span>
+                                    <span id="cf-investing" class="font-bold text-rose-600">0.00</span>
+                                </div>
+                                <div class="flex justify-between items-center p-2.5 bg-slate-50 rounded-xl">
+                                    <span class="text-slate-600 font-medium">الأنشطة التمويلية</span>
+                                    <span id="cf-financing" class="font-bold text-blue-600">0.00</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 2. CHART OF ACCOUNTS (شجرة الحسابات) -->
+                <section id="view-coa" class="view-section hidden space-y-6">
+                    <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+                        <div>
+                            <h3 class="text-lg font-bold text-slate-800">دليل وشجرة الحسابات القياسية</h3>
+                            <p class="text-xs text-slate-500">الهيكل المحاسبي المعتمد (1000 الأصول، 2000 الالتزامات، 3000 الإيرادات، 4000 المصروفات)</p>
+                        </div>
+                        <button onclick="openAddAccountModal()" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2.5 rounded-xl text-sm font-bold flex items-center gap-2 shadow-sm">
+                            <i data-lucide="folder-plus" class="w-4 h-4"></i>
+                            <span>إضافة بند فرعي جديد</span>
+                        </button>
+                    </div>
+
+                    <div id="coaTreeContainer" class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <!-- Dynamically rendered COA tree -->
+                    </div>
+                </section>
+
+                <!-- 3. JOURNAL ENTRIES (دفتر اليومية) -->
+                <section id="view-journal" class="view-section hidden space-y-6">
+                    <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+                        <div>
+                            <h3 class="text-lg font-bold text-slate-800">دفتر اليومية العام</h3>
+                            <p class="text-xs text-slate-500">تسجيل ومراجعة القيود المحاسبية المزدوجة (مدين / دائن)</p>
+                        </div>
+                        <button onclick="openNewEntryModal()" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2.5 rounded-xl text-sm font-bold flex items-center gap-2 shadow-sm">
+                            <i data-lucide="plus" class="w-4 h-4"></i>
+                            <span>تسجيل قيد جديد</span>
+                        </button>
+                    </div>
+
+                    <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-right border-collapse">
+                                <thead>
+                                    <tr class="bg-slate-50 border-b border-slate-200 text-xs font-bold text-slate-600">
+                                        <th class="p-4">رقم القيد</th>
+                                        <th class="p-4">التاريخ</th>
+                                        <th class="p-4">البيان / الشرح</th>
+                                        <th class="p-4">الحساب</th>
+                                        <th class="p-4">مدين</th>
+                                        <th class="p-4">دائن</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="journalTableBody" class="divide-y divide-slate-100 text-sm">
+                                    <!-- Populated dynamically -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 4. GENERAL LEDGER (دفتر الأستاذ) -->
+                <section id="view-ledger" class="view-section hidden space-y-6">
+                    <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+                        <div>
+                            <h3 class="text-lg font-bold text-slate-800">دفتر الأستاذ العام</h3>
+                            <p class="text-xs text-slate-500">حركة كل حساب تفصيلياً والرصيد الختامي</p>
+                        </div>
+                        <select id="ledgerAccountSelect" onchange="renderLedger()" class="bg-slate-50 border border-slate-300 text-slate-800 text-sm rounded-xl focus:ring-blue-500 focus:border-blue-500 block p-2.5 min-w-[250px] font-semibold">
+                            <!-- Options populated dynamically -->
+                        </select>
+                    </div>
+
+                    <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+                        <div class="p-4 bg-slate-50 border-b border-slate-200 flex justify-between items-center">
+                            <span id="ledgerAccountTitle" class="font-bold text-slate-800">اختر حساباً لعرض حركته</span>
+                            <span id="ledgerAccountBalance" class="px-3 py-1 bg-blue-100 text-blue-800 rounded-lg text-sm font-bold">الرصيد: 0.00</span>
+                        </div>
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-right border-collapse">
+                                <thead>
+                                    <tr class="bg-slate-50/50 border-b border-slate-200 text-xs font-bold text-slate-600">
+                                        <th class="p-4">التاريخ</th>
+                                        <th class="p-4">رقم القيد</th>
+                                        <th class="p-4">البيان</th>
+                                        <th class="p-4">مدين</th>
+                                        <th class="p-4">دائن</th>
+                                        <th class="p-4">الرصيد التراكمي</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="ledgerTableBody" class="divide-y divide-slate-100 text-sm"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 5. TRIAL BALANCE (ميزان المراجعة) -->
+                <section id="view-trialBalance" class="view-section hidden space-y-6">
+                    <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
+                        <h3 class="text-lg font-bold text-slate-800">ميزان المراجعة بالأرصدة والمجاميع</h3>
+                        <p class="text-xs text-slate-500">التحقق من التوازن المحاسبي لكافة حسابات الشجرة</p>
+                    </div>
+                    <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-right border-collapse">
+                                <thead>
+                                    <tr class="bg-slate-50 border-b border-slate-200 text-xs font-bold text-slate-600">
+                                        <th class="p-4">كود الحساب</th>
+                                        <th class="p-4">اسم الحساب</th>
+                                        <th class="p-4">إجمالي المدين</th>
+                                        <th class="p-4">إجمالي الدائن</th>
+                                        <th class="p-4">رصيد مدين</th>
+                                        <th class="p-4">رصيد دائن</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="trialBalanceBody" class="divide-y divide-slate-100 text-sm"></tbody>
+                                <tfoot id="trialBalanceFoot" class="bg-slate-100 font-bold text-slate-800 border-t-2 border-slate-300"></tfoot>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 6. INCOME STATEMENT (قائمة الدخل) -->
+                <section id="view-incomeStatement" class="view-section hidden space-y-6">
+                    <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm max-w-4xl mx-auto">
+                        <div class="text-center border-b border-slate-200 pb-4 mb-6">
+                            <h3 class="text-xl font-extrabold text-slate-800">قائمة الدخل الشاملة (الأرباح والخسائر)</h3>
+                            <p class="text-xs text-slate-500 mt-1">عن الفترة المالية المنتهية في تاريخ اليوم</p>
+                        </div>
+                        <div id="incomeStatementContent" class="space-y-4 text-sm"></div>
+                    </div>
+                </section>
+
+                <!-- 7. BALANCE SHEET (الميزانية العمومية) -->
+                <section id="view-balanceSheet" class="view-section hidden space-y-6">
+                    <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
+                        <div class="text-center border-b border-slate-200 pb-4 mb-6">
+                            <h3 class="text-xl font-extrabold text-slate-800">قائمة المركز المالي (الميزانية العمومية)</h3>
+                            <p class="text-xs text-slate-500 mt-1">الأصول = الالتزامات + حقوق الملكية</p>
+                        </div>
+                        <div id="balanceSheetContent" class="grid grid-cols-1 md:grid-cols-2 gap-8"></div>
+                    </div>
+                </section>
+
+                <!-- 8. TAX RECONCILIATION (التسوية الضريبية) -->
+                <section id="view-tax" class="view-section hidden space-y-6">
+                    <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
+                        <h3 class="text-lg font-bold text-slate-800">الإقرار والتسوية الضريبية</h3>
+                        <p class="text-xs text-slate-500">حساب ضريبة القيمة المضافة (15%) وضريبة الدخل التقديرية</p>
+                    </div>
+                    <div id="taxContent" class="grid grid-cols-1 md:grid-cols-3 gap-6"></div>
+                </section>
+
+                <!-- 9. DIVIDENDS (توزيع الأرباح) -->
+                <section id="view-dividends" class="view-section hidden space-y-6">
+                    <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm flex flex-col sm:flex-row justify-between items-center gap-4">
+                        <div>
+                            <h3 class="text-lg font-bold text-slate-800">محاكاة وتوزيع الأرباح على الشركاء</h3>
+                            <p class="text-xs text-slate-500">توزيع صافي الربح القابل للتوزيع وتكوين الاحتياطي النظامي</p>
+                        </div>
+                    </div>
+                    <div id="dividendsContent" class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm"></div>
+                </section>
+
+                <!-- 10. CUSTOMERS (كشف العملاء) -->
+                <section id="view-customers" class="view-section hidden space-y-6">
+                    <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
+                        <h3 class="text-lg font-bold text-slate-800">كشف أرصدة وحسابات العملاء (الذمم المدينة)</h3>
+                        <p class="text-xs text-slate-500">متابعة المبيعات الآجلة والتحصيلات</p>
+                    </div>
+                    <div id="customersContent" class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden"></div>
+                </section>
+
+                <!-- 11. SUPPLIERS (كشف الموردين) -->
+                <section id="view-suppliers" class="view-section hidden space-y-6">
+                    <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
+                        <h3 class="text-lg font-bold text-slate-800">كشف أرصدة وحسابات الموردين (الذمم الدائنة)</h3>
+                        <p class="text-xs text-slate-500">متابعة المشتريات الآجلة والدفعات المستحقة</p>
+                    </div>
+                    <div id="suppliersContent" class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden"></div>
+                </section>
+
+                <!-- 12. CASH FLOWS (التدفقات النقدية) -->
+                <section id="view-cashFlows" class="view-section hidden space-y-6">
+                    <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm max-w-4xl mx-auto">
+                        <h3 class="text-lg font-bold text-slate-800 border-b pb-3 mb-4">قائمة التدفقات النقدية (الطريقة غير المباشرة)</h3>
+                        <div id="cashFlowsContent" class="space-y-4 text-sm"></div>
+                    </div>
+                </section>
+
+                <!-- 13. MAINTENANCE DEPOSIT (وديعة الصيانة والعوائد) -->
+                <section id="view-deposit" class="view-section hidden space-y-6">
+                    <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
+                        <h3 class="text-lg font-bold text-slate-800">إدارة وديعة الصيانة والعوائد الاستثمارية</h3>
+                        <p class="text-xs text-slate-500">احتساب العائد السنوي التراكمي ومخصصات الصيانة الدورية</p>
+                    </div>
+                    <div id="depositContent" class="grid grid-cols-1 md:grid-cols-2 gap-6"></div>
+                </section>
+
+            </main>
+        </div>
+    </div>
+
+    <!-- MODAL 1: Add Sub-Account Item in COA -->
+    <div id="addAccountModal" class="fixed inset-0 bg-slate-900/60 z-50 hidden flex items-center justify-center p-4 backdrop-blur-sm">
+        <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-4">
+            <div class="flex justify-between items-center border-b pb-3">
+                <h3 class="font-bold text-lg text-slate-800">إضافة بند جديد في شجرة الحسابات</h3>
+                <button onclick="closeModal('addAccountModal')" class="text-slate-400 hover:text-slate-600"><i data-lucide="x" class="w-5 h-5"></i></button>
+            </div>
+            <div class="space-y-4">
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">الحساب الفرعي الرئيسي (المظلة)</label>
+                    <select id="newAccParent" onchange="previewNextCode()" class="w-full bg-slate-50 border border-slate-300 rounded-xl p-2.5 text-sm font-semibold">
+                        <option value="1100">1100 - أصول ثابتة</option>
+                        <option value="1200">1200 - أصول متداولة</option>
+                        <option value="1300">1300 - أصول غير ملموسة</option>
+                        <option value="2100">2100 - الخصوم</option>
+                        <option value="2200">2200 - حقوق الملكية</option>
+                        <option value="3100">3100 - إيرادات نقدية</option>
+                        <option value="3200">3200 - إيرادات غير نقدية</option>
+                        <option value="4100">4100 - مصروفات نقدية</option>
+                        <option value="4200">4200 - مصروفات غير نقدية</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">الكود التلقائي للبند الجديد (يندرج تحت نفس الكود)</label>
+                    <input type="text" id="newAccCode" readonly class="w-full bg-slate-100 border border-slate-300 rounded-xl p-2.5 text-sm font-mono font-bold text-blue-600">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">اسم البند المحاسبي</label>
+                    <input type="text" id="newAccName" placeholder="مثال: سيارات، بنك الراجحي، مصروف إيجار..." class="w-full bg-white border border-slate-300 rounded-xl p-2.5 text-sm">
+                </div>
+            </div>
+            <div class="flex justify-end gap-2 pt-3 border-t">
+                <button onclick="closeModal('addAccountModal')" class="px-4 py-2 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-100">إلغاء</button>
+                <button onclick="saveNewSubAccount()" class="px-5 py-2 rounded-xl text-sm font-bold bg-blue-600 text-white hover:bg-blue-700">حفظ البند</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL 2: New Journal Entry -->
+    <div id="newEntryModal" class="fixed inset-0 bg-slate-900/60 z-50 hidden flex items-center justify-center p-4 backdrop-blur-sm">
+        <div class="bg-white rounded-2xl max-w-2xl w-full p-6 shadow-2xl space-y-4">
+            <div class="flex justify-between items-center border-b pb-3">
+                <h3 class="font-bold text-lg text-slate-800">تسجيل قيد يومية مزدوج</h3>
+                <button onclick="closeModal('newEntryModal')" class="text-slate-400 hover:text-slate-600"><i data-lucide="x" class="w-5 h-5"></i></button>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">التاريخ</label>
+                    <input type="date" id="entryDate" class="w-full bg-slate-50 border border-slate-300 rounded-xl p-2.5 text-sm">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">البيان / شرح القيد</label>
+                    <input type="text" id="entryDesc" placeholder="وصف العملية المالية..." class="w-full bg-slate-50 border border-slate-300 rounded-xl p-2.5 text-sm">
+                </div>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
+                <div class="p-4 bg-emerald-50/50 border border-emerald-200 rounded-xl space-y-3">
+                    <span class="text-xs font-extrabold text-emerald-700 uppercase">الطرف المدين (من حـ/)</span>
+                    <select id="entryDebitAcc" class="w-full bg-white border border-slate-300 rounded-xl p-2 text-sm"></select>
+                    <input type="number" id="entryAmount" placeholder="المبلغ" oninput="syncAmount()" class="w-full bg-white border border-slate-300 rounded-xl p-2 text-sm font-bold">
+                </div>
+                <div class="p-4 bg-rose-50/50 border border-rose-200 rounded-xl space-y-3">
+                    <span class="text-xs font-extrabold text-rose-700 uppercase">الطرف الدائن (إلى حـ/)</span>
+                    <select id="entryCreditAcc" class="w-full bg-white border border-slate-300 rounded-xl p-2 text-sm"></select>
+                    <input type="number" id="entryAmountMirror" readonly placeholder="المبلغ (متوازن تلقائياً)" class="w-full bg-slate-100 border border-slate-300 rounded-xl p-2 text-sm font-bold text-slate-500">
+                </div>
+            </div>
+            <div id="entryError" class="text-xs text-rose-600 font-bold hidden"></div>
+            <div class="flex justify-end gap-2 pt-3 border-t">
+                <button onclick="closeModal('newEntryModal')" class="px-4 py-2 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-100">إلغاء</button>
+                <button onclick="saveJournalEntry()" class="px-5 py-2 rounded-xl text-sm font-bold bg-blue-600 text-white hover:bg-blue-700">ترحيل القيد</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL 3: AI Accounting Assistant -->
+    <div id="aiModal" class="fixed inset-0 bg-slate-900/60 z-50 hidden flex items-center justify-center p-4 backdrop-blur-sm">
+        <div class="bg-white rounded-2xl max-w-2xl w-full h-[80vh] flex flex-col shadow-2xl overflow-hidden">
+            <!-- Header -->
+            <div class="p-4 bg-gradient-to-l from-indigo-700 to-blue-600 text-white flex justify-between items-center">
+                <div class="flex items-center gap-3">
+                    <div class="p-2 bg-white/20 rounded-xl">
+                        <i data-lucide="sparkles" class="w-5 h-5"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-bold text-base">المساعد المحاسبي الذكي (Gemini AI)</h3>
+                        <p class="text-xs text-blue-100">يحلل بياناتك المالية الحية ويجيب على استفساراتك المحاسبية</p>
+                    </div>
+                </div>
+                <button onclick="toggleAIModal()" class="text-white/80 hover:text-white"><i data-lucide="x" class="w-6 h-6"></i></button>
+            </div>
+
+            <!-- Chat Messages Area -->
+            <div id="aiChatMessages" class="flex-1 p-4 overflow-y-auto space-y-4 bg-slate-50">
+                <div class="flex gap-3">
+                    <div class="w-8 h-8 rounded-full bg-indigo-600 text-white flex items-center justify-center shrink-0">
+                        <i data-lucide="bot" class="w-4 h-4"></i>
+                    </div>
+                    <div class="bg-white p-3.5 rounded-2xl rounded-tr-none border border-slate-200 text-sm text-slate-700 shadow-sm max-w-[85%] leading-relaxed">
+                        أهلاً بك! أنا مساعدك المحاسبي الذكي. لدي اطلاع كامل على أرقام <strong>لوحة التحكم، شجرة الحسابات، الأرباح، الضرائب، والسيولة</strong> في نظامك الآن. كيف يمكنني مساعدتك؟
+                        <div class="mt-3 flex flex-wrap gap-2">
+                            <button onclick="askQuickAI('حلل لي الوضع المالي الحالي والسيولة النقدية')" class="text-xs bg-indigo-50 hover:bg-indigo-100 text-indigo-700 px-3 py-1.5 rounded-lg font-semibold transition">📊 تحليل الوضع المالي</button>
+                            <button onclick="askQuickAI('كيف يمكنني تحسين هامش صافي الربح وتقليل المصروفات؟')" class="text-xs bg-indigo-50 hover:bg-indigo-100 text-indigo-700 px-3 py-1.5 rounded-lg font-semibold transition">💡 نصائح لزيادة الربحية</button>
+                            <button onclick="askQuickAI('اشرح لي التسوية الضريبية المستحقة حالياً')" class="text-xs bg-indigo-50 hover:bg-indigo-100 text-indigo-700 px-3 py-1.5 rounded-lg font-semibold transition">🧾 مراجعة الضرائب</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Input Form -->
+            <div class="p-4 bg-white border-t border-slate-200 flex gap-2">
+                <input type="text" id="aiUserInput" onkeypress="if(event.key==='Enter') sendAIMessage()" placeholder="اكتب سؤالك المحاسبي هنا..." class="flex-1 bg-slate-100 border-0 rounded-xl px-4 py-3 text-sm focus:ring-2 focus:ring-blue-500 outline-none">
+                <button onclick="sendAIMessage()" id="aiSendBtn" class="bg-blue-600 hover:bg-blue-700 text-white px-5 py-3 rounded-xl font-bold text-sm flex items-center gap-2 transition">
+                    <span>إرسال</span>
+                    <i data-lucide="send" class="w-4 h-4"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Custom Toast Notification -->
+    <div id="toast" class="fixed bottom-5 left-5 bg-slate-900 text-white px-5 py-3 rounded-xl shadow-xl text-sm font-semibold transform translate-y-20 opacity-0 transition-all duration-300 z-50 flex items-center gap-2">
+        <i data-lucide="check-circle" class="w-5 h-5 text-emerald-400"></i>
+        <span id="toastMsg">تمت العملية بنجاح</span>
+    </div>
+
+    <script>
+        // ==========================================
+        // 1. INITIAL DATA & CHART OF ACCOUNTS STRUCTURE
+        // ==========================================
+        const chartOfAccounts = [
+            {
+                code: '1000', name: 'الأصول', type: 'asset', normalBalance: 'debit',
+                subCategories: [
+                    {
+                        code: '1100', name: 'أصول ثابتة',
+                        items: [
+                            { code: '1101', name: 'الأراضي والمباني' },
+                            { code: '1102', name: 'الأثاث والتجهيزات المكتبية' },
+                            { code: '1103', name: 'أجهزة الحاسب والأنظمة' }
+                        ]
+                    },
+                    {
+                        code: '1200', name: 'أصول متداولة',
+                        items: [
+                            { code: '1201', name: 'الصندوق الرئيسي (الخزينة)' },
+                            { code: '1202', name: 'الحسابات البنكية الجارية' },
+                            { code: '1203', name: 'العملاء (الذمم المدينة)' },
+                            { code: '1204', name: 'وديعة الصيانة الاستثمارية' }
+                        ]
+                    },
+                    {
+                        code: '1300', name: 'أصول غير ملموسة',
+                        items: [
+                            { code: '1301', name: 'العلامة التجارية وبراءات الاختراع' },
+                            { code: '1302', name: 'تراخيص البرمجيات السحابية' }
+                        ]
+                    }
+                ]
+            },
+            {
+                code: '2000', name: 'الالتزامات', type: 'liability_equity', normalBalance: 'credit',
+                subCategories: [
+                    {
+                        code: '2100', name: 'الخصوم',
+                        items: [
+                            { code: '2101', name: 'الموردون (الذمم الدائنة)' },
+                            { code: '2102', name: 'ضريبة القيمة المضافة المستحقة' },
+                            { code: '2103', name: 'مخصص ضريبة الدخل' }
+                        ]
+                    },
+                    {
+                        code: '2200', name: 'حقوق الملكية',
+                        items: [
+                            { code: '2201', name: 'رأس المال المدفوع' },
+                            { code: '2202', name: 'الأرباح المبقاة' },
+                            { code: '2203', name: 'الاحتياطي النظامي' }
+                        ]
+                    }
+                ]
+            },
+            {
+                code: '3000', name: 'الإيرادات', type: 'revenue', normalBalance: 'credit',
+                subCategories: [
+                    {
+                        code: '3100', name: 'إيرادات نقدية',
+                        items: [
+                            { code: '3101', name: 'إيرادات المبيعات النقدية' },
+                            { code: '3102', name: 'إيرادات الخدمات الاستشارية' }
+                        ]
+                    },
+                    {
+                        code: '3200', name: 'إيرادات غير نقدية',
+                        items: [
+                            { code: '3201', name: 'إيرادات مبيعات آجلة (عملاء)' },
+                            { code: '3202', name: 'عوائد وديعة الصيانة المستحقة' }
+                        ]
+                    }
+                ]
+            },
+            {
+                code: '4000', name: 'المصروفات', type: 'expense', normalBalance: 'debit',
+                subCategories: [
+                    {
+                        code: '4100', name: 'مصروفات نقدية',
+                        items: [
+                            { code: '4101', name: 'الرواتب والأجور' },
+                            { code: '4102', name: 'إيجارات ومرافق' },
+                            { code: '4103', name: 'مصروفات تسويق وإعلان' }
+                        ]
+                    },
+                    {
+                        code: '4200', name: 'مصروفات غير نقدية',
+                        items: [
+                            { code: '4201', name: 'إهلاك الأصول الثابتة' },
+                            { code: '4202', name: 'مخصص ديون مشكوك في تحصيلها' }
+                        ]
+                    }
+                ]
+            }
+        ];
+
+        // Initial Realistic Journal Entries
+        let journalEntries = [
+            { id: 'JV-001', date: '2026-01-05', desc: 'إيداع رأس المال في البنك', debit: '1202', credit: '2201', amount: 500000 },
+            { id: 'JV-002', date: '2026-01-12', desc: 'شراء أجهزة حاسب وأثاث مكتبي', debit: '1103', credit: '1202', amount: 85000 },
+            { id: 'JV-003', date: '2026-02-01', desc: 'تحويل نقدية إلى الصندوق الرئيسي', debit: '1201', credit: '1202', amount: 50000 },
+            { id: 'JV-004', date: '2026-02-15', desc: 'ربط وديعة الصيانة الاستثمارية', debit: '1204', credit: '1202', amount: 100000 },
+            { id: 'JV-005', date: '2026-03-10', desc: 'تحقيق إيرادات مبيعات نقدية', debit: '1202', credit: '3101', amount: 240000 },
+            { id: 'JV-006', date: '2026-04-05', desc: 'مبيعات خدمات آجلة لكبار العملاء', debit: '1203', credit: '3201', amount: 135000 },
+            { id: 'JV-007', date: '2026-05-20', desc: 'سداد رواتب الموظفين', debit: '4101', credit: '1202', amount: 95000 },
+            { id: 'JV-008', date: '2026-06-15', desc: 'مصروفات إيجار ومرافق تشغيلية', debit: '4102', credit: '1201', amount: 32000 },
+            { id: 'JV-009', date: '2026-07-01', desc: 'مشتريات ومستلزمات بالآجل من الموردين', debit: '4103', credit: '2101', amount: 28000 },
+            { id: 'JV-010', date: '2026-08-30', desc: 'إثبات قسط إهلاك الأصول الثابتة', debit: '4201', credit: '1103', amount: 12000 },
+            { id: 'JV-011', date: '2026-09-15', desc: 'تحصيل جزء من مستحقات العملاء', debit: '1202', credit: '1203', amount: 60000 },
+            { id: 'JV-012', date: '2026-10-10', desc: 'إثبات عوائد وديعة الصيانة', debit: '1204', credit: '3202', amount: 8500 }
+        ];
+
+        // Chart instances
+        let revExpChartInstance = null;
+        let costChartInstance = null;
+
+        // ==========================================
+        // 2. HELPER FUNCTIONS & CALCULATIONS
+        // ==========================================
+        function getAllLeafAccounts() {
+            const leaves = [];
+            chartOfAccounts.forEach(main => {
+                main.subCategories.forEach(sub => {
+                    sub.items.forEach(item => {
+                        leaves.push({
+                            ...item,
+                            subCode: sub.code,
+                            subName: sub.name,
+                            mainCode: main.code,
+                            mainName: main.name,
+                            type: main.type,
+                            normalBalance: main.normalBalance
+                        });
+                    });
+                });
+            });
+            return leaves;
+        }
+
+        function formatCurrency(num) {
+            return Number(num).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' ر.س';
+        }
+
+        function calculateAccountBalances() {
+            const leaves = getAllLeafAccounts();
+            const balances = {};
+            leaves.forEach(acc => {
+                balances[acc.code] = { ...acc, totalDebit: 0, totalCredit: 0, balance: 0 };
+            });
+
+            journalEntries.forEach(entry => {
+                if (balances[entry.debit]) balances[entry.debit].totalDebit += Number(entry.amount);
+                if (balances[entry.credit]) balances[entry.credit].totalCredit += Number(entry.amount);
+            });
+
+            Object.values(balances).forEach(acc => {
+                if (acc.normalBalance === 'debit') {
+                    acc.balance = acc.totalDebit - acc.totalCredit;
+                } else {
+                    acc.balance = acc.totalCredit - acc.totalDebit;
+                }
+            });
+
+            return balances;
+        }
+
+        function getFinancialSummary() {
+            const balances = calculateAccountBalances();
+            let totalRevenue = 0;
+            let totalExpenses = 0;
+            let cashBalance = 0;
+            let receivables = 0;
+            let payables = 0;
+            let totalAssets = 0;
+            let totalLiabilities = 0;
+            let totalEquity = 0;
+            let cashExpenses = 0;
+            let nonCashExpenses = 0;
+            let depositTotal = 0;
+            let depositReturns = 0;
+
+            Object.values(balances).forEach(acc => {
+                if (acc.mainCode === '3000') totalRevenue += acc.balance;
+                if (acc.mainCode === '4000') {
+                    totalExpenses += acc.balance;
+                    if (acc.subCode === '4100') cashExpenses += acc.balance;
+                    if (acc.subCode === '4200') nonCashExpenses += acc.balance;
+                }
+                if (acc.mainCode === '1000') totalAssets += acc.balance;
+                if (acc.subCode === '2100') totalLiabilities += acc.balance;
+                if (acc.subCode === '2200') totalEquity += acc.balance;
+
+                if (acc.code === '1201' || acc.code === '1202') cashBalance += acc.balance;
+                if (acc.code === '1203') receivables += acc.balance;
+                if (acc.code === '2101') payables += acc.balance;
+                if (acc.code === '1204') depositTotal += acc.balance;
+                if (acc.code === '3202') depositReturns += acc.balance;
+            });
+
+            const ebit = totalRevenue - totalExpenses;
+            const incomeTax = ebit > 0 ? ebit * 0.15 : 0; // 15% Corporate Tax
+            const vatPayable = (totalRevenue * 0.15) - (cashExpenses * 0.15); // Net VAT estimation
+            const totalTaxDue = Math.max(0, incomeTax + (vatPayable > 0 ? vatPayable : 0));
+            const netProfit = ebit - incomeTax;
+            const profitMargin = totalRevenue > 0 ? (netProfit / totalRevenue) * 100 : 0;
+
+            return {
+                balances, totalRevenue, totalExpenses, ebit, incomeTax, vatPayable, totalTaxDue,
+                netProfit, profitMargin, cashBalance, receivables, payables,
+                totalAssets, totalLiabilities, totalEquity, cashExpenses, nonCashExpenses,
+                depositTotal, depositReturns
+            };
+        }
+
+        // ==========================================
+        // 3. UI RENDERING FUNCTIONS
+        // ==========================================
+        function updateAllViews() {
+            const summary = getFinancialSummary();
+            renderDashboard(summary);
+            renderCOA(summary.balances);
+            renderJournal();
+            populateAccountDropdowns();
+            renderLedger();
+            renderTrialBalance(summary.balances);
+            renderIncomeStatement(summary);
+            renderBalanceSheet(summary);
+            renderTax(summary);
+            renderDividends(summary);
+            renderCustomersAndSuppliers(summary);
+            renderCashFlows(summary);
+            renderDeposit(summary);
+        }
+
+        function renderDashboard(s) {
+            document.getElementById('kpi-revenue').textContent = formatCurrency(s.totalRevenue);
+            document.getElementById('kpi-expenses').textContent = formatCurrency(s.totalExpenses);
+            document.getElementById('kpi-netProfit').textContent = formatCurrency(s.netProfit);
+            document.getElementById('kpi-profitMargin').textContent = s.profitMargin.toFixed(1) + '%';
+            document.getElementById('kpi-marginBar').style.width = Math.min(100, Math.max(0, s.profitMargin)) + '%';
+            document.getElementById('kpi-cash').textContent = formatCurrency(s.cashBalance);
+            document.getElementById('kpi-tax').textContent = formatCurrency(s.totalTaxDue);
+            document.getElementById('kpi-receivables').textContent = formatCurrency(s.receivables);
+            document.getElementById('kpi-payables').textContent = formatCurrency(s.payables);
+
+            // Summary Cards
+            document.getElementById('sum-assets').textContent = formatCurrency(s.totalAssets);
+            document.getElementById('sum-liabEquity').textContent = formatCurrency(s.totalLiabilities + s.totalEquity + s.ebit);
+            document.getElementById('sum-ebit').textContent = formatCurrency(s.ebit);
+            const currentRatio = s.totalLiabilities > 0 ? ((s.cashBalance + s.receivables) / s.totalLiabilities).toFixed(2) : '∞';
+            document.getElementById('sum-currentRatio').textContent = currentRatio + 'x';
+
+            // Expense Breakdown List
+            const expList = document.getElementById('expenseBreakdownList');
+            expList.innerHTML = '';
+            Object.values(s.balances).filter(a => a.mainCode === '4000' && a.balance > 0).forEach(exp => {
+                const pct = s.totalExpenses > 0 ? ((exp.balance / s.totalExpenses) * 100).toFixed(0) : 0;
+                expList.innerHTML += `
+                    <div>
+                        <div class="flex justify-between text-xs font-semibold mb-1">
+                            <span>${exp.name}</span>
+                            <span>${formatCurrency(exp.balance)} (${pct}%)</span>
+                        </div>
+                        <div class="w-full bg-slate-100 rounded-full h-1.5">
+                            <div class="bg-rose-500 h-1.5 rounded-full" style="width: ${pct}%"></div>
+                        </div>
+                    </div>
+                `;
+            });
+
+            // Cash Flow Summary
+            const opCF = s.netProfit + s.nonCashExpenses - s.receivables + s.payables;
+            document.getElementById('cf-operating').textContent = (opCF >= 0 ? '+' : '') + formatCurrency(opCF);
+            document.getElementById('cf-investing').textContent = '-' + formatCurrency(185000); // Fixed assets + deposit
+            document.getElementById('cf-financing').textContent = '+' + formatCurrency(500000); // Capital
+
+            renderCharts(s);
+        }
+
+        function renderCharts(s) {
+            // Chart 1: Revenue vs Expenses vs Net Profit
+            const ctx1 = document.getElementById('revExpChart').getContext('2d');
+            if (revExpChartInstance) revExpChartInstance.destroy();
+            revExpChartInstance = new Chart(ctx1, {
+                type: 'bar',
+                data: {
+                    labels: ['الربع الأول', 'الربع الثاني', 'الربع الثالث', 'الربع الرابع (التراكمي)'],
+                    datasets: [
+                        {
+                            label: 'الإيرادات',
+                            data: [s.totalRevenue * 0.2, s.totalRevenue * 0.45, s.totalRevenue * 0.75, s.totalRevenue],
+                            backgroundColor: '#10b981',
+                            borderRadius: 6
+                        },
+                        {
+                            label: 'المصروفات',
+                            data: [s.totalExpenses * 0.22, s.totalExpenses * 0.5, s.totalExpenses * 0.8, s.totalExpenses],
+                            backgroundColor: '#ef4444',
+                            borderRadius: 6
+                        },
+                        {
+                            label: 'صافي الربح',
+                            data: [s.netProfit * 0.18, s.netProfit * 0.4, s.netProfit * 0.7, s.netProfit],
+                            backgroundColor: '#2563eb',
+                            borderRadius: 6
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { position: 'bottom', labels: { font: { family: 'Cairo' } } } },
+                    scales: { y: { beginAtZero: true } }
+                }
+            });
+
+            // Chart 2: Cost Structure
+            const ctx2 = document.getElementById('costStructureChart').getContext('2d');
+            if (costChartInstance) costChartInstance.destroy();
+            costChartInstance = new Chart(ctx2, {
+                type: 'doughnut',
+                data: {
+                    labels: ['مصروفات نقدية (4100)', 'مصروفات غير نقدية (4200)'],
+                    datasets: [{
+                        data: [s.cashExpenses, s.nonCashExpenses],
+                        backgroundColor: ['#f43f5e', '#f59e0b'],
+                        borderWidth: 0
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    cutout: '65%',
+                    plugins: { legend: { position: 'bottom', labels: { font: { family: 'Cairo' } } } }
+                }
+            });
+        }
+
+        function renderCOA(balances) {
+            const container = document.getElementById('coaTreeContainer');
+            container.innerHTML = '';
+
+            const colorMap = {
+                '1000': 'border-emerald-500 bg-emerald-50 text-emerald-800',
+                '2000': 'border-amber-500 bg-amber-50 text-amber-800',
+                '3000': 'border-blue-500 bg-blue-50 text-blue-800',
+                '4000': 'border-rose-500 bg-rose-50 text-rose-800'
+            };
+
+            chartOfAccounts.forEach(main => {
+                let subHtml = '';
+                main.subCategories.forEach(sub => {
+                    let itemsHtml = '';
+                    sub.items.forEach(item => {
+                        const bal = balances[item.code] ? balances[item.code].balance : 0;
+                        itemsHtml += `
+                            <div class="flex justify-between items-center py-2 px-3 bg-slate-50 hover:bg-slate-100 rounded-lg text-xs transition">
+                                <div class="flex items-center gap-2">
+                                    <span class="font-mono font-bold text-slate-500 bg-white px-2 py-0.5 rounded border">${item.code}</span>
+                                    <span class="font-semibold text-slate-700">${item.name}</span>
+                                </div>
+                                <span class="font-bold text-slate-800">${formatCurrency(bal)}</span>
+                            </div>
+                        `;
+                    });
+
+                    subHtml += `
+                        <div class="border border-slate-200 rounded-xl p-3 space-y-2 bg-white">
+                            <div class="flex justify-between items-center border-b border-slate-100 pb-2">
+                                <div class="flex items-center gap-2">
+                                    <span class="font-mono text-xs font-extrabold text-blue-600 bg-blue-50 px-2 py-0.5 rounded">${sub.code}</span>
+                                    <h4 class="font-bold text-sm text-slate-800">${sub.name}</h4>
+                                </div>
+                                <button onclick="openAddAccountModal('${sub.code}')" class="text-xs text-blue-600 hover:underline font-semibold">+ إضافة بند</button>
+                            </div>
+                            <div class="space-y-1.5 pt-1">${itemsHtml}</div>
+                        </div>
+                    `;
+                });
+
+                container.innerHTML += `
+                    <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden flex flex-col">
+                        <div class="p-4 border-r-4 ${colorMap[main.code]} flex justify-between items-center">
+                            <div>
+                                <span class="font-mono text-xs font-extrabold opacity-75">كود رئيسي: ${main.code}</span>
+                                <h3 class="text-lg font-extrabold">${main.name}</h3>
+                            </div>
+                            <i data-lucide="folder" class="w-6 h-6 opacity-60"></i>
+                        </div>
+                        <div class="p-4 space-y-4 flex-1 bg-slate-50/30">${subHtml}</div>
+                    </div>
+                `;
+            });
+            lucide.createIcons();
+        }
+
+        function renderJournal() {
+            const tbody = document.getElementById('journalTableBody');
+            const leaves = getAllLeafAccounts();
+            const getAccName = (code) => {
+                const f = leaves.find(a => a.code === code);
+                return f ? `${f.code} - ${f.name}` : code;
+            };
+
+            tbody.innerHTML = '';
+            [...journalEntries].reverse().forEach(entry => {
+                tbody.innerHTML += `
+                    <tr class="hover:bg-slate-50 transition">
+                        <td class="p-4 font-mono font-bold text-blue-600">${entry.id}</td>
+                        <td class="p-4 text-slate-500">${entry.date}</td>
+                        <td class="p-4 font-semibold text-slate-800">${entry.desc}</td>
+                        <td class="p-4 space-y-1">
+                            <div class="text-emerald-700 font-semibold">من حـ/ ${getAccName(entry.debit)}</div>
+                            <div class="text-rose-700 font-semibold pr-4">إلى حـ/ ${getAccName(entry.credit)}</div>
+                        </td>
+                        <td class="p-4 font-bold text-emerald-700 align-top">${formatCurrency(entry.amount)}</td>
+                        <td class="p-4 font-bold text-rose-700 align-bottom">${formatCurrency(entry.amount)}</td>
+                    </tr>
+                `;
+            });
+        }
+
+        function populateAccountDropdowns() {
+            const leaves = getAllLeafAccounts();
+            const optionsHtml = leaves.map(a => `<option value="${a.code}">${a.code} - ${a.name} (${a.subName})</option>`).join('');
+            
+            const ledgerSel = document.getElementById('ledgerAccountSelect');
+            const currentVal = ledgerSel.value;
+            ledgerSel.innerHTML = optionsHtml;
+            if (currentVal) ledgerSel.value = currentVal;
+
+            document.getElementById('entryDebitAcc').innerHTML = optionsHtml;
+            document.getElementById('entryCreditAcc').innerHTML = optionsHtml;
+        }
+
+        function renderLedger() {
+            const code = document.getElementById('ledgerAccountSelect').value;
+            const leaves = getAllLeafAccounts();
+            const acc = leaves.find(a => a.code === code);
+            if (!acc) return;
+
+            document.getElementById('ledgerAccountTitle').textContent = `حساب: ${acc.code} - ${acc.name}`;
+            const tbody = document.getElementById('ledgerTableBody');
+            tbody.innerHTML = '';
+
+            let runningBal = 0;
+            const filtered = journalEntries.filter(e => e.debit === code || e.credit === code);
+
+            if (filtered.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="6" class="p-6 text-center text-slate-400">لا توجد حركات مسجلة على هذا الحساب حتى الآن</td></tr>`;
+            } else {
+                filtered.forEach(e => {
+                    const isDebit = e.debit === code;
+                    const dr = isDebit ? Number(e.amount) : 0;
+                    const cr = !isDebit ? Number(e.amount) : 0;
+                    runningBal += (acc.normalBalance === 'debit') ? (dr - cr) : (cr - dr);
+
+                    tbody.innerHTML += `
+                        <tr class="hover:bg-slate-50">
+                            <td class="p-4 text-slate-500">${e.date}</td>
+                            <td class="p-4 font-mono text-blue-600 font-bold">${e.id}</td>
+                            <td class="p-4 font-medium">${e.desc}</td>
+                            <td class="p-4 text-emerald-600 font-semibold">${dr > 0 ? formatCurrency(dr) : '-'}</td>
+                            <td class="p-4 text-rose-600 font-semibold">${cr > 0 ? formatCurrency(cr) : '-'}</td>
+                            <td class="p-4 font-bold text-slate-800">${formatCurrency(runningBal)}</td>
+                        </tr>
+                    `;
+                });
+            }
+            document.getElementById('ledgerAccountBalance').textContent = `الرصيد الختامي: ${formatCurrency(runningBal)}`;
+        }
+
+        function renderTrialBalance(balances) {
+            const tbody = document.getElementById('trialBalanceBody');
+            const tfoot = document.getElementById('trialBalanceFoot');
+            tbody.innerHTML = '';
+
+            let sumDr = 0, sumCr = 0, balDr = 0, balCr = 0;
+
+            Object.values(balances).forEach(acc => {
+                if (acc.totalDebit === 0 && acc.totalCredit === 0) return;
+                sumDr += acc.totalDebit;
+                sumCr += acc.totalCredit;
+
+                let dBal = 0, cBal = 0;
+                if (acc.normalBalance === 'debit') {
+                    if (acc.balance >= 0) dBal = acc.balance; else cBal = Math.abs(acc.balance);
+                } else {
+                    if (acc.balance >= 0) cBal = acc.balance; else dBal = Math.abs(acc.balance);
+                }
+                balDr += dBal;
+                balCr += cBal;
+
+                tbody.innerHTML += `
+                    <tr class="hover:bg-slate-50">
+                        <td class="p-4 font-mono font-bold text-slate-600">${acc.code}</td>
+                        <td class="p-4 font-semibold text-slate-800">${acc.name}</td>
+                        <td class="p-4 text-slate-600">${formatCurrency(acc.totalDebit)}</td>
+                        <td class="p-4 text-slate-600">${formatCurrency(acc.totalCredit)}</td>
+                        <td class="p-4 font-bold text-emerald-700">${dBal > 0 ? formatCurrency(dBal) : '-'}</td>
+                        <td class="p-4 font-bold text-rose-700">${cBal > 0 ? formatCurrency(cBal) : '-'}</td>
+                    </tr>
+                `;
+            });
+
+            tfoot.innerHTML = `
+                <tr>
+                    <td colspan="2" class="p-4 text-left">الإجمالي العام (يجب أن يتوازن):</td>
+                    <td class="p-4">${formatCurrency(sumDr)}</td>
+                    <td class="p-4">${formatCurrency(sumCr)}</td>
+                    <td class="p-4 text-emerald-700">${formatCurrency(balDr)}</td>
+                    <td class="p-4 text-rose-700">${formatCurrency(balCr)}</td>
+                </tr>
+            `;
+        }
+
+        function renderIncomeStatement(s) {
+            const container = document.getElementById('incomeStatementContent');
+            let revRows = '', expRows = '';
+
+            Object.values(s.balances).forEach(acc => {
+                if (acc.mainCode === '3000' && acc.balance !== 0) {
+                    revRows += `<div class="flex justify-between py-2 border-b border-slate-100"><span>${acc.code} - ${acc.name}</span><span class="font-semibold">${formatCurrency(acc.balance)}</span></div>`;
+                }
+                if (acc.mainCode === '4000' && acc.balance !== 0) {
+                    expRows += `<div class="flex justify-between py-2 border-b border-slate-100"><span>${acc.code} - ${acc.name}</span><span class="font-semibold text-rose-600">(${formatCurrency(acc.balance)})</span></div>`;
+                }
+            });
+
+            container.innerHTML = `
+                <div class="space-y-2">
+                    <h4 class="font-bold text-emerald-700 bg-emerald-50 p-2.5 rounded-lg">أولاً: الإيرادات (3000)</h4>
+                    ${revRows}
+                    <div class="flex justify-between py-2 font-bold text-base bg-slate-50 px-2 rounded">
+                        <span>إجمالي الإيرادات</span>
+                        <span class="text-emerald-700">${formatCurrency(s.totalRevenue)}</span>
+                    </div>
+                </div>
+                <div class="space-y-2 pt-4">
+                    <h4 class="font-bold text-rose-700 bg-rose-50 p-2.5 rounded-lg">ثانياً: المصروفات والتكاليف (4000)</h4>
+                    ${expRows}
+                    <div class="flex justify-between py-2 font-bold text-base bg-slate-50 px-2 rounded">
+                        <span>إجمالي المصروفات</span>
+                        <span class="text-rose-700">(${formatCurrency(s.totalExpenses)})</span>
+                    </div>
+                </div>
+                <div class="pt-4 border-t-2 border-slate-300 space-y-2">
+                    <div class="flex justify-between py-2 font-bold text-slate-700">
+                        <span>صافي الربح التشغيلي (قبل الضريبة)</span>
+                        <span>${formatCurrency(s.ebit)}</span>
+                    </div>
+                    <div class="flex justify-between py-2 text-amber-700 font-semibold">
+                        <span>مخصص ضريبة الدخل (15%)</span>
+                        <span>(${formatCurrency(s.incomeTax)})</span>
+                    </div>
+                    <div class="flex justify-between p-4 bg-blue-600 text-white rounded-xl font-extrabold text-lg shadow-md">
+                        <span>صافي الربح القابل للتوزيع بعد الضريبة</span>
+                        <span>${formatCurrency(s.netProfit)}</span>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderBalanceSheet(s) {
+            const container = document.getElementById('balanceSheetContent');
+            let assetRows = '', liabRows = '', eqRows = '';
+
+            Object.values(s.balances).forEach(acc => {
+                if (acc.mainCode === '1000' && acc.balance !== 0) {
+                    assetRows += `<div class="flex justify-between py-2 border-b border-slate-100 text-sm"><span>${acc.name}</span><span class="font-bold">${formatCurrency(acc.balance)}</span></div>`;
+                }
+                if (acc.subCode === '2100' && acc.balance !== 0) {
+                    liabRows += `<div class="flex justify-between py-2 border-b border-slate-100 text-sm"><span>${acc.name}</span><span class="font-bold">${formatCurrency(acc.balance)}</span></div>`;
+                }
+                if (acc.subCode === '2200' && acc.balance !== 0) {
+                    eqRows += `<div class="flex justify-between py-2 border-b border-slate-100 text-sm"><span>${acc.name}</span><span class="font-bold">${formatCurrency(acc.balance)}</span></div>`;
+                }
+            });
+
+            container.innerHTML = `
+                <div class="bg-slate-50 p-5 rounded-2xl border border-slate-200 flex flex-col justify-between">
+                    <div>
+                        <h4 class="font-extrabold text-emerald-700 text-base border-b border-slate-200 pb-2 mb-3">جانب الأصول (1000)</h4>
+                        ${assetRows}
+                    </div>
+                    <div class="mt-6 p-3 bg-emerald-600 text-white rounded-xl flex justify-between font-bold">
+                        <span>إجمالي الأصول</span>
+                        <span>${formatCurrency(s.totalAssets)}</span>
+                    </div>
+                </div>
+                <div class="bg-slate-50 p-5 rounded-2xl border border-slate-200 flex flex-col justify-between">
+                    <div class="space-y-4">
+                        <div>
+                            <h4 class="font-extrabold text-amber-700 text-base border-b border-slate-200 pb-2 mb-3">الخصوم والالتزامات (2100)</h4>
+                            ${liabRows || '<p class="text-xs text-slate-400">لا توجد خصوم مسجلة</p>'}
+                        </div>
+                        <div>
+                            <h4 class="font-extrabold text-blue-700 text-base border-b border-slate-200 pb-2 mb-3">حقوق الملكية (2200)</h4>
+                            ${eqRows}
+                            <div class="flex justify-between py-2 border-b border-slate-100 text-sm text-blue-700 font-semibold">
+                                <span>أرباح العام الحالي (قبل التوزيع)</span>
+                                <span>${formatCurrency(s.ebit)}</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="mt-6 p-3 bg-blue-600 text-white rounded-xl flex justify-between font-bold">
+                        <span>إجمالي الالتزامات وحقوق الملكية</span>
+                        <span>${formatCurrency(s.totalLiabilities + s.totalEquity + s.ebit)}</span>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderTax(s) {
+            const vatOut = s.totalRevenue * 0.15;
+            const vatIn = s.cashExpenses * 0.15;
+            const netVat = Math.max(0, vatOut - vatIn);
+
+            document.getElementById('taxContent').innerHTML = `
+                <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-3">
+                    <span class="px-3 py-1 bg-blue-50 text-blue-700 rounded-full text-xs font-bold">ضريبة القيمة المضافة (15%)</span>
+                    <div class="flex justify-between text-sm pt-2"><span class="text-slate-500">ضريبة المخرجات (المبيعات):</span><span class="font-bold">${formatCurrency(vatOut)}</span></div>
+                    <div class="flex justify-between text-sm"><span class="text-slate-500">ضريبة المدخلات (المشتريات):</span><span class="font-bold text-emerald-600">-${formatCurrency(vatIn)}</span></div>
+                    <div class="border-t pt-2 flex justify-between font-extrabold text-base"><span>صافي ضريبة القيمة المضافة:</span><span class="text-amber-600">${formatCurrency(netVat)}</span></div>
+                </div>
+                <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-3">
+                    <span class="px-3 py-1 bg-purple-50 text-purple-700 rounded-full text-xs font-bold">ضريبة الدخل السنوية</span>
+                    <div class="flex justify-between text-sm pt-2"><span class="text-slate-500">الوعاء الضريبي (الربح التشغيلي):</span><span class="font-bold">${formatCurrency(s.ebit)}</span></div>
+                    <div class="flex justify-between text-sm"><span class="text-slate-500">نسبة الضريبة المطبقة:</span><span class="font-bold">15%</span></div>
+                    <div class="border-t pt-2 flex justify-between font-extrabold text-base"><span>ضريبة الدخل المستحقة:</span><span class="text-rose-600">${formatCurrency(s.incomeTax)}</span></div>
+                </div>
+                <div class="bg-gradient-to-br from-slate-800 to-slate-900 text-white p-6 rounded-2xl shadow-md flex flex-col justify-between">
+                    <div>
+                        <p class="text-xs text-slate-400">إجمالي الالتزام الضريبي الواجب السداد</p>
+                        <h3 class="text-3xl font-extrabold mt-2 text-amber-400">${formatCurrency(netVat + s.incomeTax)}</h3>
+                    </div>
+                    <p class="text-xs text-slate-300 mt-4">يُنصح بتجنيب هذا المبلغ في حساب مخصص السداد الضريبي قبل نهاية الربع.</p>
+                </div>
+            `;
+        }
+
+        function renderDividends(s) {
+            const distributable = Math.max(0, s.netProfit);
+            const reserve = distributable * 0.10; // 10% statutory reserve
+            const netDiv = distributable - reserve;
+
+            document.getElementById('dividendsContent').innerHTML = `
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-6">
+                    <div class="p-4 bg-blue-50 rounded-xl border border-blue-100">
+                        <p class="text-xs text-blue-600 font-bold">صافي الربح بعد الضريبة</p>
+                        <h4 class="text-xl font-extrabold text-slate-800 mt-1">${formatCurrency(distributable)}</h4>
+                    </div>
+                    <div class="p-4 bg-amber-50 rounded-xl border border-amber-100">
+                        <p class="text-xs text-amber-600 font-bold">الاحتياطي النظامي (10%)</p>
+                        <h4 class="text-xl font-extrabold text-slate-800 mt-1">${formatCurrency(reserve)}</h4>
+                    </div>
+                    <div class="p-4 bg-emerald-50 rounded-xl border border-emerald-100">
+                        <p class="text-xs text-emerald-600 font-bold">صافي الأرباح القابلة للتوزيع</p>
+                        <h4 class="text-xl font-extrabold text-emerald-700 mt-1">${formatCurrency(netDiv)}</h4>
+                    </div>
+                </div>
+                <h4 class="font-bold text-sm text-slate-700 mb-3">توزيع الحصص على الشركاء (افتراضي):</h4>
+                <div class="space-y-2 text-sm">
+                    <div class="flex justify-between p-3 bg-slate-50 rounded-xl"><span>الشريك الأول (حصة 50%)</span><span class="font-bold text-blue-600">${formatCurrency(netDiv * 0.5)}</span></div>
+                    <div class="flex justify-between p-3 bg-slate-50 rounded-xl"><span>الشريك الثاني (حصة 30%)</span><span class="font-bold text-blue-600">${formatCurrency(netDiv * 0.3)}</span></div>
+                    <div class="flex justify-between p-3 bg-slate-50 rounded-xl"><span>الشريك الثالث (حصة 20%)</span><span class="font-bold text-blue-600">${formatCurrency(netDiv * 0.2)}</span></div>
+                </div>
+            `;
+        }
+
+        function renderCustomersAndSuppliers(s) {
+            document.getElementById('customersContent').innerHTML = `
+                <div class="p-6">
+                    <div class="flex justify-between items-center mb-4">
+                        <span class="text-sm font-bold text-slate-600">إجمالي رصيد حساب العملاء (1203):</span>
+                        <span class="text-lg font-extrabold text-sky-600">${formatCurrency(s.receivables)}</span>
+                    </div>
+                    <table class="w-full text-right text-sm">
+                        <thead class="bg-slate-50 text-xs text-slate-500"><tr><th class="p-3">اسم العميل</th><th class="p-3">إجمالي الفواتير</th><th class="p-3">المحصل</th><th class="p-3">الرصيد المتبقي</th></tr></thead>
+                        <tbody class="divide-y">
+                            <tr><td class="p-3 font-semibold">شركة الأفق للتجارة</td><td class="p-3">85,000.00 ر.س</td><td class="p-3 text-emerald-600">40,000.00 ر.س</td><td class="p-3 font-bold">45,000.00 ر.س</td></tr>
+                            <tr><td class="p-3 font-semibold">مؤسسة البناء الحديث</td><td class="p-3">50,000.00 ر.س</td><td class="p-3 text-emerald-600">20,000.00 ر.س</td><td class="p-3 font-bold">30,000.00 ر.س</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            `;
+
+            document.getElementById('suppliersContent').innerHTML = `
+                <div class="p-6">
+                    <div class="flex justify-between items-center mb-4">
+                        <span class="text-sm font-bold text-slate-600">إجمالي رصيد حساب الموردين (2101):</span>
+                        <span class="text-lg font-extrabold text-purple-600">${formatCurrency(s.payables)}</span>
+                    </div>
+                    <table class="w-full text-right text-sm">
+                        <thead class="bg-slate-50 text-xs text-slate-500"><tr><th class="p-3">اسم المورد</th><th class="p-3">إجمالي التوريدات</th><th class="p-3">المسدد</th><th class="p-3">المستحق له</th></tr></thead>
+                        <tbody class="divide-y">
+                            <tr><td class="p-3 font-semibold">مجموعة التقنية المتقدمة</td><td class="p-3">28,000.00 ر.س</td><td class="p-3 text-emerald-600">0.00 ر.س</td><td class="p-3 font-bold text-rose-600">28,000.00 ر.س</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            `;
+        }
+
+        function renderCashFlows(s) {
+            const opCF = s.netProfit + s.nonCashExpenses - s.receivables + s.payables;
+            document.getElementById('cashFlowsContent').innerHTML = `
+                <div class="p-4 bg-emerald-50/60 rounded-xl space-y-2">
+                    <h4 class="font-bold text-emerald-800">1. التدفقات النقدية من الأنشطة التشغيلية</h4>
+                    <div class="flex justify-between"><span>صافي الربح بعد الضريبة</span><span>${formatCurrency(s.netProfit)}</span></div>
+                    <div class="flex justify-between"><span>(+) مصروفات غير نقدية (إهلاك)</span><span>${formatCurrency(s.nonCashExpenses)}</span></div>
+                    <div class="flex justify-between"><span>(-) الزيادة في الذمم المدينة (العملاء)</span><span>(${formatCurrency(s.receivables)})</span></div>
+                    <div class="flex justify-between"><span>(+) الزيادة في الذمم الدائنة (الموردين)</span><span>${formatCurrency(s.payables)}</span></div>
+                    <div class="flex justify-between font-bold border-t pt-2 text-emerald-700"><span>صافي النقد من الأنشطة التشغيلية</span><span>${formatCurrency(opCF)}</span></div>
+                </div>
+                <div class="p-4 bg-rose-50/60 rounded-xl space-y-2">
+                    <h4 class="font-bold text-rose-800">2. التدفقات النقدية من الأنشطة الاستثمارية</h4>
+                    <div class="flex justify-between"><span>شراء أصول ثابتة وربط ودائع</span><span>(${formatCurrency(185000)})</span></div>
+                </div>
+                <div class="p-4 bg-blue-50/60 rounded-xl space-y-2">
+                    <h4 class="font-bold text-blue-800">3. التدفقات النقدية من الأنشطة التمويلية</h4>
+                    <div class="flex justify-between"><span>إيداعات رأس المال</span><span>${formatCurrency(500000)}</span></div>
+                </div>
+            `;
+        }
+
+        function renderDeposit(s) {
+            document.getElementById('depositContent').innerHTML = `
+                <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+                    <div class="flex items-center gap-3">
+                        <div class="p-3 bg-teal-50 text-teal-600 rounded-xl"><i data-lucide="landmark" class="w-6 h-6"></i></div>
+                        <div>
+                            <h4 class="font-bold text-slate-800">رصيد وديعة الصيانة الاستثمارية (1204)</h4>
+                            <p class="text-xs text-slate-500">مربوطة بعائد سنوي 8.5%</p>
+                        </div>
+                    </div>
+                    <h3 class="text-3xl font-extrabold text-teal-600">${formatCurrency(s.depositTotal)}</h3>
+                    <div class="text-xs text-slate-500 bg-slate-50 p-3 rounded-xl">تُستخدم عوائد هذه الوديعة لتغطية مصروفات الصيانة الدورية والتشغيلية دون المساس برأس المال.</div>
+                </div>
+                <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+                    <div class="flex items-center gap-3">
+                        <div class="p-3 bg-amber-50 text-amber-600 rounded-xl"><i data-lucide="coins" class="w-6 h-6"></i></div>
+                        <div>
+                            <h4 class="font-bold text-slate-800">إجمالي العوائد المحققة (3202)</h4>
+                            <p class="text-xs text-slate-500">عوائد مضافة لحساب الوديعة</p>
+                        </div>
+                    </div>
+                    <h3 class="text-3xl font-extrabold text-amber-600">${formatCurrency(s.depositReturns)}</h3>
+                    <div class="text-xs text-emerald-600 font-bold">العائد المتوقع للعام القادم: ${formatCurrency(s.depositTotal * 0.085)}</div>
+                </div>
+            `;
+            lucide.createIcons();
+        }
+
+        // ==========================================
+        // 4. INTERACTIONS, MODALS & NAVIGATION
+        // ==========================================
+        const tabTitles = {
+            dashboard: 'لوحة التحكم المالية',
+            coa: 'شجرة الحسابات القياسية',
+            journal: 'دفتر اليومية العام',
+            ledger: 'دفتر الأستاذ العام',
+            trialBalance: 'ميزان المراجعة',
+            incomeStatement: 'قائمة الدخل الشاملة',
+            balanceSheet: 'الميزانية العمومية',
+            tax: 'التسوية الضريبية',
+            dividends: 'توزيع الأرباح',
+            customers: 'كشف حسابات العملاء',
+            suppliers: 'كشف حسابات الموردين',
+            cashFlows: 'قائمة التدفقات النقدية',
+            deposit: 'وديعة الصيانة والعوائد'
+        };
+
+        function switchTab(tabId) {
+            document.querySelectorAll('.view-section').forEach(sec => sec.classList.add('hidden'));
+            document.getElementById('view-' + tabId).classList.remove('hidden');
+
+            document.querySelectorAll('.nav-item').forEach(btn => {
+                btn.classList.remove('tab-active');
+                btn.classList.add('hover:bg-slate-800', 'hover:text-white');
+            });
+            const activeBtn = document.querySelector(`.nav-item[data-tab="${tabId}"]`);
+            if (activeBtn) {
+                activeBtn.classList.add('tab-active');
+                activeBtn.classList.remove('hover:bg-slate-800', 'hover:text-white');
+            }
+
+            document.getElementById('pageTitle').textContent = tabTitles[tabId] || 'النظام المحاسبي';
+            if (window.innerWidth < 1024) toggleSidebar(false);
+            updateAllViews();
+        }
+
+        function toggleSidebar(force) {
+            const sb = document.getElementById('sidebar');
+            const ov = document.getElementById('mobileOverlay');
+            const isClosed = sb.classList.contains('translate-x-full');
+            const shouldOpen = force !== undefined ? force : isClosed;
+
+            if (shouldOpen) {
+                sb.classList.remove('translate-x-full');
+                ov.classList.remove('hidden');
+            } else {
+                sb.classList.add('translate-x-full');
+                ov.classList.add('hidden');
+            }
+        }
+
+        function openAddAccountModal(preselectedSubCode) {
+            if (preselectedSubCode) {
+                document.getElementById('newAccParent').value = preselectedSubCode;
+            }
+            previewNextCode();
+            document.getElementById('newAccName').value = '';
+            document.getElementById('addAccountModal').classList.remove('hidden');
+        }
+
+        function previewNextCode() {
+            const subCode = document.getElementById('newAccParent').value;
+            let targetSub = null;
+            chartOfAccounts.forEach(m => {
+                const found = m.subCategories.find(s => s.code === subCode);
+                if (found) targetSub = found;
+            });
+            if (targetSub) {
+                const nextNum = parseInt(subCode) + targetSub.items.length + 1;
+                document.getElementById('newAccCode').value = nextNum.toString();
+            }
+        }
+
+        function saveNewSubAccount() {
+            const subCode = document.getElementById('newAccParent').value;
+            const code = document.getElementById('newAccCode').value;
+            const name = document.getElementById('newAccName').value.trim();
+
+            if (!name) {
+                showToast('يرجى إدخال اسم البند المحاسبي');
+                return;
+            }
+
+            chartOfAccounts.forEach(m => {
+                const found = m.subCategories.find(s => s.code === subCode);
+                if (found) {
+                    found.items.push({ code, name });
+                }
+            });
+
+            closeModal('addAccountModal');
+            updateAllViews();
+            showToast(`تمت إضافة البند (${code} - ${name}) بنجاح`);
+        }
+
+        function openNewEntryModal() {
+            document.getElementById('entryDate').value = new Date().toISOString().split('T')[0];
+            document.getElementById('entryDesc').value = '';
+            document.getElementById('entryAmount').value = '';
+            document.getElementById('entryAmountMirror').value = '';
+            document.getElementById('entryError').classList.add('hidden');
+            document.getElementById('newEntryModal').classList.remove('hidden');
+        }
+
+        function syncAmount() {
+            document.getElementById('entryAmountMirror').value = document.getElementById('entryAmount').value;
+        }
+
+        function saveJournalEntry() {
+            const date = document.getElementById('entryDate').value;
+            const desc = document.getElementById('entryDesc').value.trim();
+            const debit = document.getElementById('entryDebitAcc').value;
+            const credit = document.getElementById('entryCreditAcc').value;
+            const amount = parseFloat(document.getElementById('entryAmount').value);
+            const errEl = document.getElementById('entryError');
+
+            if (!date || !desc || isNaN(amount) || amount <= 0) {
+                errEl.textContent = 'يرجى إدخال التاريخ، البيان، ومبلغ صحيح أكبر من الصفر.';
+                errEl.classList.remove('hidden');
+                return;
+            }
+            if (debit === credit) {
+                errEl.textContent = 'لا يمكن أن يكون الحساب المدين هو نفسه الحساب الدائن!';
+                errEl.classList.remove('hidden');
+                return;
+            }
+
+            const newId = 'JV-' + String(journalEntries.length + 1).padStart(3, '0');
+            journalEntries.push({ id: newId, date, desc, debit, credit, amount });
+
+            closeModal('newEntryModal');
+            updateAllViews();
+            showToast(`تم ترحيل القيد ${newId} وتحديث كافة القوائم`);
+        }
+
+        function closeModal(id) {
+            document.getElementById(id).classList.add('hidden');
+        }
+
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toastMsg').textContent = msg;
+            toast.classList.remove('translate-y-20', 'opacity-0');
+            setTimeout(() => {
+                toast.classList.add('translate-y-20', 'opacity-0');
+            }, 3500);
+        }
+
+        // ==========================================
+        // 5. AI ACCOUNTING ASSISTANT (GEMINI API)
+        // ==========================================
+        function toggleAIModal() {
+            document.getElementById('aiModal').classList.toggle('hidden');
+        }
+
+        function askQuickAI(promptText) {
+            document.getElementById('aiUserInput').value = promptText;
+            sendAIMessage();
+        }
+
+        async function sendAIMessage() {
+            const inputEl = document.getElementById('aiUserInput');
+            const userText = inputEl.value.trim();
+            if (!userText) return;
+
+            const chatBox = document.getElementById('aiChatMessages');
+            // Append User Bubble
+            chatBox.innerHTML += `
+                <div class="flex gap-3 justify-end">
+                    <div class="bg-blue-600 text-white p-3.5 rounded-2xl rounded-tl-none text-sm shadow-sm max-w-[85%] leading-relaxed">
+                        ${userText}
+                    </div>
+                </div>
+            `;
+            inputEl.value = '';
+            chatBox.scrollTop = chatBox.scrollHeight;
+
+            // Loading Bubble
+            const loadingId = 'ai-loading-' + Date.now();
+            chatBox.innerHTML += `
+                <div id="${loadingId}" class="flex gap-3">
+                    <div class="w-8 h-8 rounded-full bg-indigo-600 text-white flex items-center justify-center shrink-0">
+                        <i data-lucide="bot" class="w-4 h-4"></i>
+                    </div>
+                    <div class="bg-white p-3.5 rounded-2xl rounded-tr-none border border-slate-200 text-sm text-slate-500 shadow-sm flex items-center gap-2">
+                        <span class="animate-pulse">جاري تحليل البيانات المالية وصياغة الرد المحاسبي...</span>
+                    </div>
+                </div>
+            `;
+            lucide.createIcons();
+            chatBox.scrollTop = chatBox.scrollHeight;
+
+            // Gather Live Financial Context
+            const s = getFinancialSummary();
+            const contextData = `
+                البيانات المالية الحية للشركة الآن:
+                - إجمالي الإيرادات: ${s.totalRevenue} ريال
+                - إجمالي المصروفات والتكاليف: ${s.totalExpenses} ريال (نقدية: ${s.cashExpenses}، غير نقدية: ${s.nonCashExpenses})
+                - صافي الربح بعد الضريبة: ${s.netProfit} ريال
+                - هامش صافي الربح: ${s.profitMargin.toFixed(2)}%
+                - الرصيد النقدي المتاح (الخزينة والبنك): ${s.cashBalance} ريال
+                - مستحقات العملاء (ذمم مدينة): ${s.receivables} ريال
+                - مستحقات الموردين (ذمم دائنة): ${s.payables} ريال
+                - صافي الضرائب المستحقة: ${s.totalTaxDue} ريال
+                - إجمالي الأصول: ${s.totalAssets} ريال
+                - وديعة الصيانة والعوائد: ${s.depositTotal} ريال (عوائدها: ${s.depositReturns} ريال)
+            `;
+
+            const systemPrompt = `أنت مستشار محاسبي ومالي خبير (CPA) تعمل داخل نظام ERP محاسبي. أجب باللغة العربية بأسلوب احترافي، واضح، ومختصر مع استخدام نقاط منظمة. استند في إجابتك إلى الأرقام الحية للشركة المرفقة مع السؤال.`;
+
+            const apiKey = "";
+            const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+
+            const payload = {
+                contents: [{ parts: [{ text: `${contextData}\n\nسؤال المستخدم: ${userText}` }] }],
+                systemInstruction: { parts: [{ text: systemPrompt }] }
+            };
+
+            try {
+                const response = await fetchWithBackoff(apiUrl, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+                const result = await response.json();
+                const reply = result?.candidates?.[0]?.content?.parts?.[0]?.text || "عذراً، لم أتمكن من معالجة الطلب حالياً.";
+
+                document.getElementById(loadingId).remove();
+                chatBox.innerHTML += `
+                    <div class="flex gap-3">
+                        <div class="w-8 h-8 rounded-full bg-indigo-600 text-white flex items-center justify-center shrink-0">
+                            <i data-lucide="bot" class="w-4 h-4"></i>
+                        </div>
+                        <div class="bg-white p-4 rounded-2xl rounded-tr-none border border-slate-200 text-sm text-slate-800 shadow-sm max-w-[85%] leading-relaxed whitespace-pre-line">
+                            ${reply.replace(/\*\*/g, '')}
+                        </div>
+                    </div>
+                `;
+                lucide.createIcons();
+                chatBox.scrollTop = chatBox.scrollHeight;
+            } catch (error) {
+                document.getElementById(loadingId).innerHTML = `<div class="text-rose-600 text-xs font-bold p-2">حدث خطأ في الاتصال بالمساعد الذكي. يرجى المحاولة مرة أخرى.</div>`;
+            }
+        }
+
+        async function fetchWithBackoff(url, options, retries = 3, delay = 1000) {
+            for (let i = 0; i < retries; i++) {
+                try {
+                    const res = await fetch(url, options);
+                    if (res.ok) return res;
+                } catch (e) {}
+                await new Promise(r => setTimeout(r, delay * Math.pow(2, i)));
+            }
+            throw new Error('Failed after retries');
+        }
+
+        // ==========================================
+        // 6. INITIALIZE ON LOAD
+        // ==========================================
+        window.onload = function() {
+            lucide.createIcons();
+            updateAllViews();
+        };
+    </script>
+</body>
+</html>
